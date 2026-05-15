@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Velin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+
+  html { color-scheme: light only !important; }
+  body { background: #EDE6DC !important; color: #3A2E2E !important; }
+
+  :root {
+    --bg: #EDE6DC;
+    --bg2: #E4DDD2;
+    --card: #F2EDE5;
+    --card2: #E8E0D5;
+    --accent: #CEC0B8;
+    --accent2: #9A7070;
+    --dark: #3A2E2E;
+    --text: #3A2E2E;
+    --text2: #8C7E74;
+    --peach: #DDD0C8;
+    --peach2: #C4A898;
+    --green: rgba(110,150,110,0.15);
+    --red: rgba(170,100,100,0.12);
+    --shadow: 0 2px 20px rgba(80,60,50,0.08);
+    --shadow2: 0 6px 32px rgba(80,60,50,0.12);
+    --r: 16px;
+    --r2: 12px;
+    --r3: 8px;
+    --trans: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Lora', serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 400px;
+    background: radial-gradient(ellipse, rgba(196,181,212,0.15) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ---- LOADING ---- */
+  #loader {
+    position: fixed; inset: 0; background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 9999;
+    transition: opacity 0.5s ease;
+  }
+  #loader .logo-word {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px; font-weight: 300; letter-spacing: 6px;
+    color: var(--dark); opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+  #loader .tagline {
+    font-size: 12px; color: var(--text2); letter-spacing: 2px;
+    text-transform: uppercase; margin-top: 8px;
+    opacity: 0; animation: fadeUp 0.6s ease forwards 0.7s;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- TOP BAR ---- */
+  #topbar { position: sticky; top: 0; z-index: 100; background: rgba(237,230,220,0.96); backdrop-filter: blur(12px); padding: 16px 20px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(120,90,80,0.08); }
+  #topbar .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-weight: 300; letter-spacing: 3px; color: var(--dark);
+  }
+  #topbar .actions { display: flex; gap: 8px; }
+  #topbar button {
+    background: none; border: none; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2); transition: var(--trans); font-size: 16px;
+  }
+  #topbar button:hover { background: var(--card); color: var(--dark); }
+
+  /* ---- NAV ---- */
+  #nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 100; background: rgba(237,230,220,0.97); backdrop-filter: blur(16px); border-top: 1px solid rgba(120,90,80,0.08); display: flex; justify-content: space-around; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: none; cursor: pointer;
+    padding: 6px 14px; border-radius: 12px;
+    color: var(--text2); transition: var(--trans); min-width: 52px;
+  }
+  .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .nav-btn span { font-size: 9px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+  .nav-btn.active { color: #9A7070; }
+  .nav-btn.active svg { stroke: #9A7070; }
+
+  /* ---- CONTENT ---- */
+  #app { padding: 0 0 90px; opacity: 0; transition: opacity 0.4s ease; }
+  #app.visible { opacity: 1; }
+
+  /* ---- SECTIONS ---- */
+  .section { display: none; animation: sectionIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes sectionIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- SHARED COMPONENTS ---- */
+  .page-header {
+    padding: 20px 20px 4px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 400; color: var(--dark);
+  }
+  .page-subtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .btn-icon { width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #E4DDD2; color: #3A2E2E; transition: var(--trans); font-size: 18px; line-height: 1; }
+  .btn-icon:hover { background: #CEC0B8; color: #3A2E2E; transform: scale(1.05); }
+  .btn-icon:active { transform: scale(0.95); }
+
+  .btn {
+    border: none; cursor: pointer; border-radius: var(--r3);
+    padding: 10px 18px; font-size: 13px; font-weight: 500;
+    font-family: 'Lora', serif;
+    transition: var(--trans); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: #9A7070; color: #F2EDE5; font-family: 'Lora', serif; border: none; cursor: pointer; border-radius: var(--r3); padding: 10px 18px; font-size: 13px; font-weight: 500; transition: var(--trans); display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.3px; }
+  .btn-primary:hover { background: #7A5858; }
+  .btn-ghost { background: #E4DDD2; color: #3A2E2E; }
+  .btn-ghost:hover { background: #D8D0C4; }
+  .btn-danger { background: var(--red); color: #8B2020; }
+
+  /* ---- CARDS ---- */
+  .card {
+    background: var(--card); border-radius: var(--r); padding: 16px;
+    box-shadow: var(--shadow); border: 1px solid rgba(47,46,58,0.07);
+    position: relative; overflow: hidden;
+    transition: var(--trans);
+  }
+  .card:active { transform: scale(0.99); }
+
+  .item-card {
+    margin: 0 16px 12px;
+    background: var(--card); border-radius: var(--r); padding: 14px 16px;
+    box-shadow: var(--shadow); border: 1px solid rgba(47,46,58,0.07);
+    position: relative; overflow: hidden;
+    touch-action: pan-y; cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.15s ease;
+  }
+  .item-card.selecting { background: rgba(201,195,230,0.3); }
+  .item-card .swipe-bg {
+    position: absolute; inset: 0; border-radius: var(--r);
+    display: flex; align-items: center;
+    font-size: 12px; font-weight: 500; padding: 0 20px;
+    pointer-events: none; opacity: 0; transition: opacity 0.15s;
+  }
+  .item-card .swipe-bg.left { background: var(--green); justify-content: flex-end; color: #2D5A1B; }
+  .item-card .swipe-bg.right { background: var(--red); color: #8B2020; }
+  .item-card .card-content { position: relative; z-index: 1; }
+
+  .item-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge {
+    font-size: 10px; font-weight: 500; padding: 3px 8px; border-radius: 20px;
+    letter-spacing: 0.3px; text-transform: uppercase;
+  }
+.badge-tool { background: #DDD4CC; color: #5A4A44; }
+  .badge-idea { background: #D8D0DC; color: #4A4058; }
+  .badge-certification { background: #CED8C8; color: #3A4A34; }
+  .badge-youtube { background: #DDD0CC; color: #6A4040; }
+  .badge-platform { background: #C8D4D4; color: #304848; }
+  .badge-saved { background: #E0D8D0; color: #8C7E74; }
+  .badge-tried { background: #D4CCE0; color: #5A5070; }
+  .badge-useful { background: #C8D8C8; color: #3A5A3A; }
+  .badge-useless { background: #DCC8C8; color: #5A3A3A; }
+
+  .item-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .item-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .item-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .item-action-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 14px; color: var(--text2); padding: 2px 4px;
+    border-radius: 4px; transition: var(--trans);
+  }
+  .item-action-btn:hover { color: var(--dark); background: rgba(0,0,0,0.05); }
+  .item-action-btn.starred { color: #E8A020; }
+  .item-action-btn.flagged { color: #CC5533; }
+  .item-link { margin-left: auto; font-size: 11px; color: #9A7070; text-decoration: none; font-style: italic; }
+  .item-link:hover { text-decoration: underline; }
+
+  /* ---- MODAL / DRAWER ---- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(31,31,35,0.4);
+    z-index: 200; display: none; align-items: flex-end;
+    animation: overlayIn 0.2s ease;
+  }
+  .overlay.open { display: flex; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .drawer {
+    background: var(--bg); border-radius: 24px 24px 0 0;
+    width: 100%; max-height: 92vh; overflow-y: auto;
+    padding: 0 20px 40px;
+    animation: drawerIn 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes drawerIn {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .drawer-handle {
+    width: 36px; height: 4px; background: var(--card2); border-radius: 2px;
+    margin: 12px auto 20px;
+  }
+  .drawer-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 400; color: var(--dark);
+    margin-bottom: 20px;
+  }
+
+  /* ---- FORM ---- */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-weight: 500; color: var(--text2); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; display: block; }
+  .form-input, .form-select, .form-textarea { width: 100%; background: #E8E0D5; border: 1px solid rgba(120,90,80,0.12); border-radius: var(--r3); padding: 10px 12px; font-size: 14px; font-family: 'Lora', serif; color: #3A2E2E; outline: none; transition: border-color 0.2s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent2);
+  }
+  .form-textarea { resize: none; height: 72px; line-height: 1.5; }
+  .form-select { appearance: none; cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ---- SEARCH ---- */
+  .search-bar {
+    margin: 12px 16px; position: relative;
+  }
+  .search-bar input { width: 100%; background: #E8E0D5; border: 1px solid rgba(120,90,80,0.1); border-radius: 24px; padding: 10px 40px 10px 16px; font-size: 14px; font-family: 'Lora', serif; color: #3A2E2E; outline: none; transition: border-color 0.2s; }
+  .search-bar input:focus { border-color: var(--accent2); }
+  .search-bar .search-icon {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text2); font-size: 14px; pointer-events: none;
+  }
+
+  /* ---- FILTER CHIPS ---- */
+  .filter-row {
+    display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; background: #E4DDD2; border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 400; color: #8C7E74; cursor: pointer; transition: var(--trans); white-space: nowrap; border: 1px solid rgba(120,90,80,0.1); font-family: 'Lora', serif; letter-spacing: 0.3px; }
+  .chip:hover { background: #D8D0C4; color: #3A2E2E; }
+  .chip.active { background: #9A7070; color: #F2EDE5; border-color: transparent; }
+
+  /* ---- DASHBOARD SPECIFIC ---- */
+  .section-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.5px; color: #B09888; padding: 16px 20px 8px; font-family: 'Lora', serif; }
+
+  .suggest-card { margin: 0 16px 16px; background: linear-gradient(135deg, #CEC0B8 0%, #C4B8CC 100%); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow2); }
+  .suggest-card .label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: rgba(42,32,32,0.5); margin-bottom: 6px; }
+  .suggest-card .name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; color: #2A2020; margin-bottom: 4px; }
+  .suggest-card .desc { font-size: 12px; color: rgba(42,32,32,0.55); line-height: 1.5; }
+  .suggest-card .actions { display: flex; gap: 8px; margin-top: 12px; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    padding: 0 16px; margin-bottom: 4px;
+  }
+  .stat-box { background: #F2EDE5; border-radius: var(--r2); padding: 12px 8px; text-align: center; box-shadow: var(--shadow); border: 1px solid rgba(120,90,80,0.06); }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 300; color: var(--dark); }
+  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); margin-top: 2px; }
+
+  /* ---- EMPTY STATE ---- */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    color: var(--text2);
+  }
+  .empty .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty .empty-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--dark); margin-bottom: 8px; }
+  .empty p { font-size: 13px; line-height: 1.6; }
+
+  /* ---- REVIEW MODE ---- */
+  .review-card {
+    margin: 20px 16px;
+    background: var(--card); border-radius: 20px; padding: 28px 20px;
+    box-shadow: var(--shadow2); text-align: center;
+  }
+  .review-card .rtype { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); margin-bottom: 12px; }
+  .review-card .rname { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--dark); margin-bottom: 8px; }
+  .review-card .rdesc { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 20px; }
+  .review-actions { display: flex; gap: 12px; justify-content: center; }
+
+  /* ---- TOAST ---- */
+  #toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--dark); color: #fff; border-radius: 20px;
+    padding: 10px 20px; font-size: 13px; white-space: nowrap;
+    opacity: 0; transition: all 0.3s ease; z-index: 500; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---- BULK BAR ---- */
+  #bulk-bar {
+    position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 32px); max-width: 448px;
+    background: var(--dark); color: #fff; border-radius: var(--r);
+    padding: 12px 16px; display: none; align-items: center; justify-content: space-between;
+    z-index: 150; box-shadow: var(--shadow2);
+  }
+  #bulk-bar.show { display: flex; }
+  #bulk-bar span { font-size: 13px; }
+  #bulk-bar .bulk-actions { display: flex; gap: 8px; }
+  #bulk-bar button { background: rgba(255,255,255,0.12); border: none; cursor: pointer; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-family: 'Lora', serif; }
+  #bulk-bar button:hover { background: rgba(255,255,255,0.2); }
+
+  /* ---- SETTINGS ---- */
+  .settings-item {
+    padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(47,46,58,0.05); cursor: pointer; transition: background 0.15s;
+  }
+  .settings-item:hover { background: var(--card); }
+  .settings-item .s-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .settings-item .s-desc { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .settings-item .s-icon { font-size: 16px; color: var(--text2); }
+
+  /* ---- NOTES VIEW ---- */
+  .notes-card {
+    margin: 0 16px 12px; background: rgba(181,128,138,0.10);
+    border-radius: var(--r2); padding: 12px 14px;
+    border-left: 3px solid var(--accent2);
+  }
+  .notes-card .notes-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: 4px; }
+  .notes-card .notes-text { font-size: 13px; color: var(--text); line-height: 1.5; font-style: italic; }
+
+  /* ---- WEEKLY DIGEST ---- */
+  .digest-header {
+    margin: 0 16px 12px; padding: 16px;
+    background: var(--card); border-radius: var(--r);
+  }
+  .digest-week { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--dark); margin-bottom: 8px; }
+  .digest-bars { display: flex; gap: 4px; align-items: flex-end; height: 40px; }
+  .digest-bar { flex: 1; background: var(--accent2); border-radius: 3px 3px 0 0; min-height: 4px; opacity: 0.5; transition: height 0.5s ease; }
+  .digest-days { display: flex; gap: 4px; margin-top: 4px; }
+  .digest-day { flex: 1; text-align: center; font-size: 8px; color: var(--text2); text-transform: uppercase; }
+
+  /* ---- SHARE CARD ---- */
+  .share-preview { background: linear-gradient(135deg, #7A5A60 0%, #5A4A6A 100%); border-radius: var(--r); padding: 20px; color: #fff; margin: 0 0 16px; }
+  .share-preview .sp-brand { font-family: 'Playfair Display', serif; font-size: 14px; letter-spacing: 3px; opacity: 0.4; margin-bottom: 16px; }
+  .share-preview .sp-name { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .share-preview .sp-desc { font-size: 12px; opacity: 0.7; line-height: 1.5; }
+  .share-preview .sp-meta { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .share-preview .sp-tag { background: rgba(255,255,255,0.12); border-radius: 4px; padding: 3px 8px; font-size: 10px; letter-spacing: 0.5px; }
+
+  .item-checkbox {
+    position: absolute; top: 12px; left: -40px; width: 20px; height: 20px;
+    border-radius: 50%; border: 2px solid var(--accent2); background: var(--card);
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .item-checkbox.checked { background: var(--accent2); border-color: var(--accent2); }
+  .item-checkbox.checked::after { content: '✓'; color: #fff; font-size: 10px; }
+
+  .sort-row { display: flex; gap: 6px; padding: 0 16px 12px; align-items: center; }
+  .sort-row label { font-size: 11px; color: var(--text2); white-space: nowrap; }
+  .sort-row select { flex: 1; background: var(--card); border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--text); font-family: 'Lora', serif; outline: none; }
+
+  .tried-result { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .tried-result .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .tried-result .dot.useful { background: #6AB04C; }
+  .tried-result .dot.useless { background: #D63031; }
+  .tried-result span { font-size: 12px; color: var(--text2); }
+
+  .collection-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #C9C3E6; color: var(--dark); border-radius: 12px;
+    padding: 4px 10px; font-size: 11px; font-weight: 500; margin: 2px;
+  }
+
+  /* dark mode disabled */
+</style>
+
+</head>
+<body>
+
+<div id="loader">
+  <div class="logo-word">Velin</div>
+  <div class="tagline">your discovery space</div>
+</div>
+
+<div id="topbar">
+  <div class="brand">Velin</div>
+  <div class="actions">
+    <button id="btn-search-toggle" aria-label="Search" title="Search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/></svg>
+    </button>
+    <button id="btn-add" aria-label="Add item">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18"><line x1="10" y1="4" x2="10" y2="16"/><line x1="4" y1="10" x2="16" y2="10"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- DASHBOARD -->
+  <section id="sec-home" class="section active">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Good to see you</div>
+        <div class="page-subtitle" id="dash-date"></div>
+      </div>
+    </div>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="section-label">Try next ✦</div>
+    <div id="try-next-area"></div>
+
+    <div class="section-label">Recent saves</div>
+    <div id="recent-list"></div>
+
+    <div class="section-label">Starred ★</div>
+    <div id="starred-list"></div>
+  </section>
+
+  <!-- VAULT -->
+  <section id="sec-vault" class="section">
+    <div class="page-header">
+      <div class="page-title">Vault</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-icon" style="font-size:14px;background:var(--card)" id="btn-bulk-toggle" title="Multi-select">☑</button>
+        <button class="btn-icon" id="btn-add-vault" aria-label="Add">+</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="vault-search" placeholder="Search your vault…">
+      <span class="search-icon">⌕</span>
+    </div>
+    <div class="filter-row" id="filter-chips"></div>
+    <div class="sort-row">
+      <label>Sort</label>
+      <select id="vault-sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="alpha">A → Z</option>
+        <option value="status">By status</option>
+      </select>
+    </div>
+    <div id="vault-list"></div>
+  </section>
+
+  <!-- TRIED -->
+  <section id="sec-tried" class="section">
+    <div class="page-header"><div class="page-title">Tried &amp; Tested</div></div>
+    <div class="filter-row">
+      <button class="chip active" data-result="all">All</button>
+      <button class="chip" data-result="useful">Useful ✓</button>
+      <button class="chip" data-result="useless">Useless ✗</button>
+    </div>
+    <div id="tried-list"></div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="sec-ideas" class="section">
+    <div class="page-header">
+      <div class="page-title">Ideas</div>
+      <button class="btn-icon" id="btn-add-idea">+</button>
+    </div>
+    <div id="ideas-list"></div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="sec-review" class="section">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Review Mode</div>
+        <div class="page-subtitle">Work through your saved items</div>
+      </div>
+    </div>
+    <div id="review-area"></div>
+  </section>
+
+  <!-- MORE -->
+  <section id="sec-more" class="section">
+    <div class="page-header"><div class="page-title">More</div></div>
+
+    <div class="section-label">Digest</div>
+    <div id="digest-area"></div>
+
+    <div class="section-label">Settings</div>
+    <div class="settings-item" id="btn-export-json"><div><div class="s-title">Export JSON</div><div class="s-desc">Download all your data</div></div><span class="s-icon">↓</span></div>
+    <div class="settings-item" id="btn-export-csv"><div><div class="s-title">Export CSV</div><div class="s-desc">Open in spreadsheets</div></div><span class="s-icon">↓</span></div>
+    <div class="settings-item" id="btn-import"><div><div class="s-title">Import JSON</div><div class="s-desc">Restore from backup</div></div><span class="s-icon">↑</span></div>
+    <div class="settings-item" id="btn-clear-all"><div><div class="s-title" style="color:#C05050">Clear all data</div><div class="s-desc">Cannot be undone</div></div><span class="s-icon" style="color:#C05050">✕</span></div>
+    <input type="file" id="import-file" accept=".json" style="display:none">
+
+    <div class="section-label">About</div>
+    <div style="padding:12px 20px">
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">Velin is your private discovery space — capture, reflect, and build clarity over time.</p>
+      <p style="font-size:11px;color:var(--text2);margin-top:8px;letter-spacing:0.5px">v1.0 · local storage only</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <button class="nav-btn active" data-sec="home">
+    <svg viewBox="0 0 20 20"><path d="M3 8.5L10 3l7 5.5V17H13v-4h-6v4H3V8.5z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-btn" data-sec="vault">
+    <svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 4V3a1 1 0 012 0v1M11 4V3a1 1 0 012 0v1M3 9h14"/></svg>
+    <span>Vault</span>
+  </button>
+  <button class="nav-btn" data-sec="tried">
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M7 10l2 2 4-4"/></svg>
+    <span>Tried</span>
+  </button>
+  <button class="nav-btn" data-sec="ideas">
+    <svg viewBox="0 0 20 20"><path d="M10 3a5 5 0 014 8l-1 1v2H7v-2L6 11a5 5 0 014-8z"/><path d="M8 17h4"/></svg>
+    <span>Ideas</span>
+  </button>
+  <button class="nav-btn" data-sec="review">
+    <svg viewBox="0 0 20 20"><path d="M4 6h12M4 10h8M4 14h5"/></svg>
+    <span>Review</span>
+  </button>
+  <button class="nav-btn" data-sec="more">
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="5" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15" r="1.5"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+
+<!-- BULK BAR -->
+<div id="bulk-bar">
+  <span id="bulk-count">0 selected</span>
+  <div class="bulk-actions">
+    <button id="bulk-status">Set status</button>
+    <button id="bulk-delete">Delete</button>
+    <button id="bulk-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ADD/EDIT DRAWER -->
+<div class="overlay" id="overlay-add">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title" id="drawer-title">New Discovery</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" id="f-type">
+          <option value="tool">Tool</option>
+          <option value="idea">Idea</option>
+          <option value="certification">Certification</option>
+          <option value="youtube">YouTube</option>
+          <option value="platform">Platform</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="f-status">
+          <option value="saved">Saved</option>
+          <option value="tried">Tried</option>
+          <option value="useful">Useful</option>
+          <option value="useless">Useless</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Name *</label>
+      <input type="text" class="form-input" id="f-name" placeholder="What is it?">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Link</label>
+      <input type="url" class="form-input" id="f-link" placeholder="https://…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="f-desc" placeholder="What does it do?"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Why I saved this</label>
+      <textarea class="form-textarea" id="f-reason" placeholder="My reason…"></textarea>
+    </div>
+    <div class="form-group" id="notes-group" style="display:none">
+      <label class="form-label">What I found</label>
+      <textarea class="form-textarea" id="f-notes" placeholder="After trying it…"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Source</label>
+        <select class="form-select" id="f-source">
+          <option value="">Unknown</option>
+          <option value="Instagram">Instagram</option>
+          <option value="YouTube">YouTube</option>
+          <option value="Twitter">Twitter / X</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Newsletter">Newsletter</option>
+          <option value="Reddit">Reddit</option>
+          <option value="Friend">Friend</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="f-priority">
+          <option value="none">None</option>
+          <option value="flagged">🚩 Flag</option>
+          <option value="starred">⭐ Star</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (comma-separated)</label>
+      <input type="text" class="form-input" id="f-tags" placeholder="ai, productivity, free…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Collection</label>
+      <input type="text" class="form-input" id="f-collection" placeholder="e.g. Side project, Learn, Work…">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-primary" id="btn-save-item" style="flex:1">Save</button>
+      <button class="btn btn-ghost" id="btn-cancel-add">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM DETAIL DRAWER -->
+<div class="overlay" id="overlay-detail">
+  <div class="drawer" id="detail-content">
+    <div class="drawer-handle"></div>
+  </div>
+</div>
+
+<!-- TRIED NOTES DRAWER -->
+<div class="overlay" id="overlay-notes">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">What did you find?</div>
+    <input type="hidden" id="notes-item-id">
+    <div class="form-group">
+      <label class="form-label">Your experience</label>
+      <textarea class="form-textarea" id="tried-notes-text" placeholder="Notes, impressions, results…" style="height:100px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Result</label>
+      <select class="form-select" id="tried-result-select">
+        <option value="useful">✓ Useful</option>
+        <option value="useless">✗ Not useful</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-primary" id="btn-save-notes" style="flex:1">Save reflection</button>
+      <button class="btn btn-ghost" id="btn-cancel-notes">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK STATUS DRAWER -->
+<div class="overlay" id="overlay-bulk-status">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">Set status</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-ghost" data-s="saved" style="justify-content:flex-start">Saved</button>
+      <button class="btn btn-ghost" data-s="tried" style="justify-content:flex-start">Tried</button>
+      <button class="btn btn-ghost" data-s="useful" style="justify-content:flex-start">✓ Useful</button>
+      <button class="btn btn-ghost" data-s="useless" style="justify-content:flex-start">✗ Useless</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE DRAWER -->
+<div class="overlay" id="overlay-share">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">Share this find</div>
+    <div id="share-card-preview"></div>
+    <button class="btn btn-primary" id="btn-copy-share" style="width:100%">Copy text</button>
+    <button class="btn btn-ghost" id="btn-close-share" style="width:100%;margin-top:8px">Close</button>
+  </div>
+</div>
+
+<script>
+// ===================== DB =====================
+let db;
+const DB_NAME = 'VelinDB', DB_VER = 1, STORE = 'items';
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE)) {
+        const s = d.createObjectStore(STORE, { keyPath: 'id' });
+        s.createIndex('type', 'type'); s.createIndex('status', 'status');
+        s.createIndex('createdAt', 'createdAt');
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; res(db); };
+    req.onerror = e => rej(e);
+  });
+}
+
+function dbGetAll() {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = () => res(req.result);
+    req.onerror = e => rej(e);
+  });
+}
+
+function dbPut(item) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const req = tx.objectStore(STORE).put(item);
+    req.onsuccess = () => res(); req.onerror = e => rej(e);
+  });
+}
+
+function dbDelete(id) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const req = tx.objectStore(STORE).delete(id);
+    req.onsuccess = () => res(); req.onerror = e => rej(e);
+  });
+}
+
+// ===================== STATE =====================
+let items = [];
+let activeSection = 'home';
+let bulkMode = false;
+let selectedIds = new Set();
+let vaultFilter = { type: 'all', status: 'all', source: 'all', tag: 'all', search: '' };
+let vaultSort = 'newest';
+let triedFilter = 'all';
+let editingId = null;
+
+// ===================== INIT =====================
+async function init() {
+  await openDB();
+  items = await dbGetAll();
+  renderAll();
+  setTimeout(() => {
+    document.getElementById('loader').style.opacity = '0';
+    setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
+    document.getElementById('app').classList.add('visible');
+  }, 1200);
+}
+
+function renderAll() {
+  renderDashboard();
+  renderVault();
+  renderTried();
+  renderIdeas();
+  renderReview();
+  renderDigest();
+  updateStats();
+}
+
+// ===================== NAVIGATION =====================
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const sec = btn.dataset.sec;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + sec).classList.add('active');
+    activeSection = sec;
+    if (sec === 'vault') renderVault();
+    if (sec === 'tried') renderTried();
+    if (sec === 'ideas') renderIdeas();
+    if (sec === 'review') renderReview();
+    if (sec === 'more') renderDigest();
+  });
+});
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const d = new Date();
+  document.getElementById('dash-date').textContent = d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+  // Stats
+  const saved = items.filter(i => i.status === 'saved').length;
+  const tried = items.filter(i => ['tried','useful','useless'].includes(i.status)).length;
+  const useful = items.filter(i => i.status === 'useful').length;
+  const starred = items.filter(i => i.starred).length;
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${items.length}</div><div class="stat-label">Total</div></div>
+    <div class="stat-box"><div class="stat-num">${saved}</div><div class="stat-label">Saved</div></div>
+    <div class="stat-box"><div class="stat-num">${tried}</div><div class="stat-label">Tried</div></div>
+    <div class="stat-box"><div class="stat-num">${useful}</div><div class="stat-label">Useful</div></div>
+  `;
+
+  // Try next
+  const untried = items.filter(i => i.status === 'saved');
+  const tryArea = document.getElementById('try-next-area');
+  if (untried.length === 0) {
+    tryArea.innerHTML = `<div style="padding:12px 16px;font-size:13px;color:var(--text2)">Nothing to try — you're all caught up ✦</div>`;
+  } else {
+    const pick = untried[Math.floor(Math.random() * untried.length)];
+    tryArea.innerHTML = `
+      <div class="suggest-card">
+        <div class="label">Suggested for you</div>
+        <div class="name">${esc(pick.name)}</div>
+        <div class="desc">${esc(pick.description || pick.reason || 'No description')}</div>
+        <div class="actions">
+          <button class="btn btn-primary" style="font-size:12px;padding:7px 14px" onclick="markTried('${pick.id}')">Mark as tried</button>
+          <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px" onclick="openDetail('${pick.id}')">View</button>
+        </div>
+      </div>`;
+  }
+
+  // Recent
+  const recent = [...items].sort((a,b) => b.createdAt - a.createdAt).slice(0, 5);
+  const rl = document.getElementById('recent-list');
+  rl.innerHTML = recent.length ? recent.map(i => itemCardHTML(i, false)).join('') : emptyHTML('No saves yet');
+  attachCardEvents(rl);
+
+  // Starred
+  const strd = items.filter(i => i.starred).slice(0, 5);
+  const sl = document.getElementById('starred-list');
+  sl.innerHTML = strd.length ? strd.map(i => itemCardHTML(i, false)).join('') : `<div style="padding:4px 20px 16px;font-size:13px;color:var(--text2)">Star items to see them here</div>`;
+  attachCardEvents(sl);
+}
+
+function updateStats() {}
+
+// ===================== VAULT =====================
+function renderVault() {
+  renderFilterChips();
+  applyVaultFilters();
+}
+
+function renderFilterChips() {
+  const types = ['all','tool','idea','certification','youtube','platform'];
+  const chips = document.getElementById('filter-chips');
+  chips.innerHTML = types.map(t => `<button class="chip${vaultFilter.type===t?' active':''}" data-ft="${t}">${t==='all'?'All':cap(t)}</button>`).join('');
+
+  // Source chips
+  const sources = [...new Set(items.map(i => i.source).filter(Boolean))];
+  if (sources.length) chips.innerHTML += sources.map(s => `<button class="chip${vaultFilter.source===s?' active':''}" data-fs="${s}">${s}</button>`).join('');
+
+  // Status chips
+  ['saved','tried','useful','useless'].forEach(st => {
+    chips.innerHTML += `<button class="chip${vaultFilter.status===st?' active':''}" data-fst="${st}">${cap(st)}</button>`;
+  });
+
+  chips.querySelectorAll('[data-ft]').forEach(c => c.addEventListener('click', () => { vaultFilter.type = c.dataset.ft; renderVault(); }));
+  chips.querySelectorAll('[data-fs]').forEach(c => c.addEventListener('click', () => { vaultFilter.source = vaultFilter.source===c.dataset.fs?'all':c.dataset.fs; renderVault(); }));
+  chips.querySelectorAll('[data-fst]').forEach(c => c.addEventListener('click', () => { vaultFilter.status = vaultFilter.status===c.dataset.fst?'all':c.dataset.fst; renderVault(); }));
+}
+
+function applyVaultFilters() {
+  let filtered = [...items];
+  const { type, status, source, search } = vaultFilter;
+  if (type !== 'all') filtered = filtered.filter(i => i.type === type);
+  if (status !== 'all') filtered = filtered.filter(i => i.status === status);
+  if (source !== 'all') filtered = filtered.filter(i => i.source === source);
+  if (search) {
+    const q = search.toLowerCase();
+    filtered = filtered.filter(i => (i.name+i.description+i.reason+(i.tags||[]).join('')).toLowerCase().includes(q));
+  }
+
+  // Sort
+  const s = document.getElementById('vault-sort')?.value || 'newest';
+  if (s === 'newest') filtered.sort((a,b) => b.createdAt - a.createdAt);
+  else if (s === 'oldest') filtered.sort((a,b) => a.createdAt - b.createdAt);
+  else if (s === 'alpha') filtered.sort((a,b) => a.name.localeCompare(b.name));
+  else if (s === 'status') filtered.sort((a,b) => a.status.localeCompare(b.status));
+
+  const list = document.getElementById('vault-list');
+  list.innerHTML = filtered.length ? filtered.map(i => itemCardHTML(i, bulkMode)).join('') : emptyHTML('Nothing here yet', 'Add your first discovery using the + button');
+  attachCardEvents(list);
+}
+
+// ===================== TRIED =====================
+function renderTried() {
+  let filtered = items.filter(i => ['tried','useful','useless'].includes(i.status));
+  if (triedFilter !== 'all') filtered = filtered.filter(i => i.status === triedFilter);
+  filtered.sort((a,b) => b.createdAt - a.createdAt);
+
+  document.querySelectorAll('#sec-tried .chip[data-result]').forEach(c => {
+    c.classList.toggle('active', c.dataset.result === triedFilter);
+    c.onclick = () => { triedFilter = c.dataset.result; renderTried(); };
+  });
+
+  const list = document.getElementById('tried-list');
+  if (!filtered.length) { list.innerHTML = emptyHTML('Nothing tried yet', 'Mark items as tried to see them here'); return; }
+
+  list.innerHTML = filtered.map(i => `
+    <div class="item-card" data-id="${i.id}">
+      <div class="card-content">
+        <div class="item-meta">
+          <span class="badge badge-${i.type}">${cap(i.type)}</span>
+          <span class="badge badge-${i.status}">${cap(i.status)}</span>
+          ${i.starred ? '<span style="font-size:12px">⭐</span>' : ''}
+        </div>
+        <div class="item-name">${esc(i.name)}</div>
+        ${i.notes ? `<div class="tried-result">
+          <div class="dot ${i.status}"></div>
+          <span>${esc(i.notes.substring(0,100))}${i.notes.length>100?'…':''}</span>
+        </div>` : '<div class="item-desc" style="color:var(--text2);font-style:italic">No notes added</div>'}
+        <div class="item-actions">
+          <button class="item-action-btn" onclick="openDetail('${i.id}')">View details</button>
+          <button class="item-action-btn" onclick="addNotesFor('${i.id}')">Edit notes</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ===================== IDEAS =====================
+function renderIdeas() {
+  const ideas = items.filter(i => i.type === 'idea').sort((a,b) => b.createdAt - a.createdAt);
+  const list = document.getElementById('ideas-list');
+  list.innerHTML = ideas.length ? ideas.map(i => itemCardHTML(i, false)).join('') : emptyHTML('No ideas yet', 'Capture creative thoughts, app ideas, or anything worth exploring');
+  attachCardEvents(list);
+}
+
+// ===================== REVIEW MODE =====================
+function renderReview() {
+  const pending = items.filter(i => i.status === 'saved').sort((a,b) => a.createdAt - b.createdAt);
+  const area = document.getElementById('review-area');
+  if (!pending.length) {
+    area.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">✦</div>
+        <div class="empty-title">All reviewed</div>
+        <p>You've gone through everything. New saves will appear here.</p>
+      </div>`;
+    return;
+  }
+  const item = pending[0];
+  area.innerHTML = `
+    <div style="padding:8px 16px;font-size:12px;color:var(--text2)">${pending.length} item${pending.length>1?'s':''} to review</div>
+    <div class="review-card">
+      <div class="rtype">${cap(item.type)} · ${item.source || 'Unknown source'}</div>
+      <div class="rname">${esc(item.name)}</div>
+      <div class="rdesc">${esc(item.description || item.reason || 'No description added')}</div>
+      ${item.link ? `<a href="${esc(item.link)}" target="_blank" style="display:inline-block;margin-bottom:16px;font-size:12px;color:var(--accent2)">Open link ↗</a>` : ''}
+      <div class="review-actions">
+        <button class="btn btn-primary" onclick="markTried('${item.id}')">Mark as tried</button>
+        <button class="btn btn-ghost" onclick="skipReview('${item.id}')">Skip</button>
+        <button class="btn btn-ghost" onclick="openDetail('${item.id}')">View</button>
+      </div>
+    </div>
+    ${pending.slice(1,4).map(i => `<div style="margin:0 16px 10px;padding:12px 14px;background:var(--card);border-radius:var(--r2);opacity:0.6">
+      <span class="badge badge-${i.type}" style="margin-right:6px">${cap(i.type)}</span>
+      <span style="font-size:13px">${esc(i.name)}</span>
+    </div>`).join('')}`;
+}
+
+function skipReview(id) {
+  renderReview(); // just re-render to show next (this item stays, but visually skip for UX)
+  toast('Skipped — will show again later');
+}
+
+// ===================== DIGEST =====================
+function renderDigest() {
+  const now = Date.now();
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const thisWeek = items.filter(i => (now - i.createdAt) < week);
+  const lastWeek = items.filter(i => (now - i.createdAt) >= week && (now - i.createdAt) < 2 * week);
+
+  const days = ['S','M','T','W','T','F','S'];
+  const counts = Array(7).fill(0);
+  thisWeek.forEach(i => {
+    const d = new Date(i.createdAt).getDay();
+    counts[d]++;
+  });
+  const maxC = Math.max(...counts, 1);
+
+  document.getElementById('digest-area').innerHTML = `
+    <div class="digest-header" style="margin:0 16px 16px">
+      <div class="digest-week">This week: ${thisWeek.length} save${thisWeek.length!==1?'s':''}</div>
+      <div class="digest-bars">
+        ${counts.map(c => `<div class="digest-bar" style="height:${Math.max(4,(c/maxC)*36)}px"></div>`).join('')}
+      </div>
+      <div class="digest-days">${days.map(d => `<div class="digest-day">${d}</div>`).join('')}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:12px">Last week: ${lastWeek.length} · Useful: ${items.filter(i=>i.status==='useful').length} · Tried: ${items.filter(i=>['tried','useful','useless'].includes(i.status)).length}</div>
+    </div>`;
+}
+
+// ===================== ITEM CARD HTML =====================
+function itemCardHTML(i, showCheckbox) {
+  const tags = (i.tags || []).slice(0, 3).map(t => `<span style="font-size:10px;background:rgba(201,195,230,0.5);color:var(--dark);border-radius:4px;padding:2px 6px">${esc(t)}</span>`).join('');
+  return `
+    <div class="item-card" data-id="${i.id}" ${bulkMode && selectedIds.has(i.id) ? 'style="background:rgba(201,195,230,0.3)"':''}>
+      ${showCheckbox ? `<div class="item-checkbox${selectedIds.has(i.id)?' checked':''}" onclick="toggleSelect('${i.id}',event)" style="position:absolute;top:14px;left:12px;z-index:2"></div>` : ''}
+      <div class="swipe-bg left">✓ Useful</div>
+      <div class="swipe-bg right">✗ Useless</div>
+      <div class="card-content" style="${showCheckbox?'margin-left:28px':''}">
+        <div class="item-meta">
+          <span class="badge badge-${i.type}">${cap(i.type)}</span>
+          <span class="badge badge-${i.status}">${cap(i.status)}</span>
+          ${i.starred ? '<span style="font-size:11px">⭐</span>' : ''}
+          ${i.priority === 'flagged' ? '<span style="font-size:11px">🚩</span>' : ''}
+          ${tags}
+        </div>
+        <div class="item-name">${esc(i.name)}</div>
+        ${i.description ? `<div class="item-desc">${esc(i.description.substring(0,80))}${i.description.length>80?'…':''}</div>` : ''}
+        ${i.collection ? `<div style="margin-top:4px"><span class="collection-chip">📂 ${esc(i.collection)}</span></div>` : ''}
+        <div class="item-actions">
+          <button class="item-action-btn${i.starred?' starred':''}" onclick="toggleStar('${i.id}',event)" title="Star">★</button>
+          <button class="item-action-btn${i.priority==='flagged'?' flagged':''}" onclick="toggleFlag('${i.id}',event)" title="Flag">⚑</button>
+          <button class="item-action-btn" onclick="openEdit('${i.id}',event)" title="Edit">✎</button>
+          <button class="item-action-btn" onclick="duplicateItem('${i.id}',event)" title="Duplicate">⎘</button>
+          <button class="item-action-btn" onclick="deleteItem('${i.id}',event)" title="Delete">✕</button>
+          ${i.link ? `<a href="${esc(i.link)}" target="_blank" class="item-link" onclick="event.stopPropagation()">Open ↗</a>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function emptyHTML(title, sub) {
+  return `<div class="empty"><div class="empty-icon">○</div><div class="empty-title">${title}</div>${sub?`<p>${sub}</p>`:''}</div>`;
+}
+
+// ===================== CARD EVENTS =====================
+function attachCardEvents(container) {
+  container.querySelectorAll('.item-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.item-action-btn') || e.target.closest('.item-link') || e.target.closest('.item-checkbox')) return;
+      if (bulkMode) { toggleSelect(card.dataset.id, e); return; }
+      openDetail(card.dataset.id);
+    });
+    attachSwipe(card);
+  });
+}
+
+function attachSwipe(card) {
+  let startX, currentX, swiping = false;
+  const content = card.querySelector('.card-content');
+  const bgL = card.querySelector('.swipe-bg.left');
+  const bgR = card.querySelector('.swipe-bg.right');
+
+  card.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    swiping = true;
+  }, { passive: true });
+
+  card.addEventListener('touchmove', e => {
+    if (!swiping) return;
+    currentX = e.touches[0].clientX - startX;
+    const abs = Math.abs(currentX);
+    if (abs < 5) return;
+    content.style.transform = `translateX(${currentX}px)`;
+    if (currentX > 0) {
+      bgL.style.opacity = Math.min(1, abs/60);
+      bgR.style.opacity = 0;
+    } else {
+      bgR.style.opacity = Math.min(1, abs/60);
+      bgL.style.opacity = 0;
+    }
+  }, { passive: true });
+
+  card.addEventListener('touchend', async () => {
+    if (!swiping) return;
+    swiping = false;
+    const id = card.dataset.id;
+    content.style.transform = '';
+    bgL.style.opacity = 0; bgR.style.opacity = 0;
+    if (Math.abs(currentX) > 60) {
+      const status = currentX > 0 ? 'useful' : 'useless';
+      await updateItemStatus(id, status);
+      toast(`Marked as ${status}`);
+    }
+    currentX = 0;
+  });
+}
+
+// ===================== ITEM ACTIONS =====================
+async function toggleStar(id, e) {
+  e && e.stopPropagation();
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.starred = !item.starred;
+  await dbPut(item);
+  renderAll();
+  toast(item.starred ? 'Starred ⭐' : 'Unstarred');
+}
+
+async function toggleFlag(id, e) {
+  e && e.stopPropagation();
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.priority = item.priority === 'flagged' ? 'none' : 'flagged';
+  await dbPut(item);
+  renderAll();
+  toast(item.priority === 'flagged' ? 'Flagged 🚩' : 'Unflagged');
+}
+
+async function deleteItem(id, e) {
+  e && e.stopPropagation();
+  if (!confirm('Delete this item?')) return;
+  items = items.filter(i => i.id !== id);
+  await dbDelete(id);
+  renderAll();
+  toast('Deleted');
+}
+
+async function duplicateItem(id, e) {
+  e && e.stopPropagation();
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const clone = { ...item, id: uid(), name: item.name + ' (copy)', createdAt: Date.now() };
+  items.push(clone);
+  await dbPut(clone);
+  renderAll();
+  toast('Duplicated ⎘');
+}
+
+async function updateItemStatus(id, status) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.status = status;
+  await dbPut(item);
+  renderAll();
+}
+
+async function markTried(id) {
+  document.getElementById('notes-item-id').value = id;
+  document.getElementById('tried-notes-text').value = '';
+  document.getElementById('tried-result-select').value = 'useful';
+  openOverlay('overlay-notes');
+}
+
+// ===================== DETAIL DRAWER =====================
+function openDetail(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const tags = (item.tags || []).map(t => `<span style="background:rgba(201,195,230,0.5);color:var(--dark);border-radius:4px;padding:3px 8px;font-size:11px">${esc(t)}</span>`).join('');
+  document.getElementById('detail-content').innerHTML = `
+    <div class="drawer-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+      <div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="badge badge-${item.type}">${cap(item.type)}</span>
+          <span class="badge badge-${item.status}">${cap(item.status)}</span>
+          ${item.starred?'<span>⭐</span>':''}
+          ${item.priority==='flagged'?'<span>🚩</span>':''}
+        </div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--dark);line-height:1.2">${esc(item.name)}</div>
+      </div>
+      <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px" onclick="openEdit('${item.id}');closeOverlay('overlay-detail')">Edit</button>
+    </div>
+    ${item.description ? `<div style="font-size:14px;color:var(--text);line-height:1.6;margin-bottom:16px">${esc(item.description)}</div>` : ''}
+    ${item.reason ? `<div style="background:var(--card);border-radius:var(--r3);padding:12px;margin-bottom:12px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:4px">Why I saved this</div><div style="font-size:13px;color:var(--text);font-style:italic">${esc(item.reason)}</div></div>` : ''}
+    ${item.notes ? `<div style="background:rgba(181,128,138,0.10);border-radius:var(--r3);padding:12px;margin-bottom:12px;border-left:3px solid var(--accent2)"><div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);margin-bottom:4px">What I found</div><div style="font-size:13px;color:var(--text);font-style:italic">${esc(item.notes)}</div></div>` : ''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      ${item.source ? `<div style="background:var(--card);border-radius:var(--r3);padding:10px"><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Source</div><div style="font-size:13px;margin-top:2px">${esc(item.source)}</div></div>` : ''}
+      ${item.collection ? `<div style="background:var(--card);border-radius:var(--r3);padding:10px"><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Collection</div><div style="font-size:13px;margin-top:2px">📂 ${esc(item.collection)}</div></div>` : ''}
+      <div style="background:var(--card);border-radius:var(--r3);padding:10px"><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Saved</div><div style="font-size:13px;margin-top:2px">${new Date(item.createdAt).toLocaleDateString()}</div></div>
+    </div>
+    ${tags ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">${tags}</div>` : ''}
+    ${item.link ? `<a href="${esc(item.link)}" target="_blank" style="display:block;background:var(--accent);color:var(--dark);text-align:center;padding:12px;border-radius:var(--r3);font-size:13px;font-weight:500;text-decoration:none;margin-bottom:10px">Open link ↗</a>` : ''}
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn btn-ghost" style="flex:1;font-size:12px" onclick="markTried('${item.id}');closeOverlay('overlay-detail')">Mark tried</button>
+      <button class="btn btn-ghost" style="flex:1;font-size:12px" onclick="openShareFor('${item.id}')">Share</button>
+    </div>
+    <button class="btn btn-danger" style="width:100%;font-size:12px" onclick="deleteItem('${item.id}');closeOverlay('overlay-detail')">Delete</button>
+  `;
+  openOverlay('overlay-detail');
+}
+
+// ===================== ADD / EDIT =====================
+function openAddDrawer(type) {
+  editingId = null;
+  document.getElementById('drawer-title').textContent = 'New Discovery';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-link').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-reason').value = '';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('f-tags').value = '';
+  document.getElementById('f-collection').value = '';
+  document.getElementById('f-type').value = type || 'tool';
+  document.getElementById('f-status').value = 'saved';
+  document.getElementById('f-source').value = '';
+  document.getElementById('f-priority').value = 'none';
+  document.getElementById('notes-group').style.display = 'none';
+  openOverlay('overlay-add');
+}
+
+function openEdit(id, e) {
+  e && e.stopPropagation();
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById('drawer-title').textContent = 'Edit Item';
+  document.getElementById('edit-id').value = id;
+  document.getElementById('f-name').value = item.name || '';
+  document.getElementById('f-link').value = item.link || '';
+  document.getElementById('f-desc').value = item.description || '';
+  document.getElementById('f-reason').value = item.reason || '';
+  document.getElementById('f-notes').value = item.notes || '';
+  document.getElementById('f-tags').value = (item.tags || []).join(', ');
+  document.getElementById('f-collection').value = item.collection || '';
+  document.getElementById('f-type').value = item.type || 'tool';
+  document.getElementById('f-status').value = item.status || 'saved';
+  document.getElementById('f-source').value = item.source || '';
+  document.getElementById('f-priority').value = item.priority || 'none';
+  document.getElementById('notes-group').style.display = item.status === 'tried' || item.notes ? 'block' : 'none';
+  openOverlay('overlay-add');
+}
+
+document.getElementById('f-status').addEventListener('change', function() {
+  document.getElementById('notes-group').style.display = this.value === 'tried' ? 'block' : 'none';
+});
+
+document.getElementById('btn-save-item').addEventListener('click', async () => {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { toast('Please add a name'); return; }
+  const priority = document.getElementById('f-priority').value;
+  const id = editingId || uid();
+  const existing = items.find(i => i.id === id);
+  const item = {
+    id,
+    type: document.getElementById('f-type').value,
+    name,
+    link: document.getElementById('f-link').value.trim(),
+    description: document.getElementById('f-desc').value.trim(),
+    reason: document.getElementById('f-reason').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+    tags: document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+    collection: document.getElementById('f-collection').value.trim(),
+    source: document.getElementById('f-source').value,
+    status: document.getElementById('f-status').value,
+    priority,
+    starred: existing ? existing.starred : false,
+    createdAt: existing ? existing.createdAt : Date.now(),
+  };
+  if (editingId) items = items.map(i => i.id === id ? item : i);
+  else items.push(item);
+  await dbPut(item);
+  closeOverlay('overlay-add');
+  renderAll();
+  toast(editingId ? 'Updated ✓' : 'Saved to Vault ✦');
+  editingId = null;
+});
+
+document.getElementById('btn-cancel-add').addEventListener('click', () => closeOverlay('overlay-add'));
+
+// Quick paste link autofill
+document.getElementById('f-link').addEventListener('paste', async e => {
+  const pasted = e.clipboardData.getData('text').trim();
+  if (pasted.startsWith('http') && !document.getElementById('f-name').value) {
+    try {
+      const url = new URL(pasted);
+      document.getElementById('f-name').value = url.hostname.replace('www.', '');
+    } catch(_) {}
+  }
+});
+
+// ===================== NOTES =====================
+function addNotesFor(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  document.getElementById('notes-item-id').value = id;
+  document.getElementById('tried-notes-text').value = item.notes || '';
+  document.getElementById('tried-result-select').value = ['useful','useless'].includes(item.status) ? item.status : 'useful';
+  openOverlay('overlay-notes');
+}
+
+document.getElementById('btn-save-notes').addEventListener('click', async () => {
+  const id = document.getElementById('notes-item-id').value;
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.notes = document.getElementById('tried-notes-text').value.trim();
+  item.status = document.getElementById('tried-result-select').value;
+  await dbPut(item);
+  items = items.map(i => i.id === id ? item : i);
+  closeOverlay('overlay-notes');
+  renderAll();
+  toast('Reflection saved ✦');
+});
+document.getElementById('btn-cancel-notes').addEventListener('click', () => closeOverlay('overlay-notes'));
+
+// ===================== BULK =====================
+document.getElementById('btn-bulk-toggle').addEventListener('click', () => {
+  bulkMode = !bulkMode;
+  selectedIds.clear();
+  document.getElementById('bulk-bar').classList.toggle('show', bulkMode);
+  renderVault();
+});
+
+function toggleSelect(id, e) {
+  e && e.stopPropagation();
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  document.getElementById('bulk-count').textContent = `${selectedIds.size} selected`;
+  renderVault();
+}
+
+document.getElementById('bulk-delete').addEventListener('click', async () => {
+  if (!selectedIds.size) return;
+  if (!confirm(`Delete ${selectedIds.size} items?`)) return;
+  for (const id of selectedIds) { await dbDelete(id); }
+  items = items.filter(i => !selectedIds.has(i.id));
+  selectedIds.clear();
+  bulkMode = false;
+  document.getElementById('bulk-bar').classList.remove('show');
+  renderAll();
+  toast('Deleted');
+});
+
+document.getElementById('bulk-status').addEventListener('click', () => {
+  if (!selectedIds.size) return;
+  openOverlay('overlay-bulk-status');
+});
+
+document.querySelectorAll('#overlay-bulk-status [data-s]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    for (const id of selectedIds) {
+      const item = items.find(i => i.id === id);
+      if (item) { item.status = btn.dataset.s; await dbPut(item); }
+    }
+    selectedIds.clear();
+    bulkMode = false;
+    document.getElementById('bulk-bar').classList.remove('show');
+    closeOverlay('overlay-bulk-status');
+    renderAll();
+    toast('Status updated');
+  });
+});
+
+document.getElementById('bulk-cancel').addEventListener('click', () => {
+  bulkMode = false;
+  selectedIds.clear();
+  document.getElementById('bulk-bar').classList.remove('show');
+  renderVault();
+});
+
+// ===================== SEARCH =====================
+document.getElementById('btn-search-toggle').addEventListener('click', () => {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-sec="vault"]').classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-vault').classList.add('active');
+  activeSection = 'vault';
+  document.getElementById('vault-search').focus();
+  renderVault();
+});
+
+document.getElementById('vault-search').addEventListener('input', function() {
+  vaultFilter.search = this.value;
+  applyVaultFilters();
+});
+
+document.getElementById('vault-sort').addEventListener('change', () => applyVaultFilters());
+
+// ===================== SHARE =====================
+function openShareFor(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const tags = (item.tags || []).map(t => `<span class="sp-tag">#${esc(t)}</span>`).join('');
+  document.getElementById('share-card-preview').innerHTML = `
+    <div class="share-preview">
+      <div class="sp-brand">Velin</div>
+      <div class="sp-name">${esc(item.name)}</div>
+      <div class="sp-desc">${esc(item.description || item.reason || '')}</div>
+      <div class="sp-meta">
+        <span class="sp-tag">${cap(item.type)}</span>
+        <span class="sp-tag">${cap(item.status)}</span>
+        ${tags}
+      </div>
+    </div>`;
+  document.getElementById('btn-copy-share').onclick = () => {
+    const text = `${item.name}\n${item.description || item.reason || ''}\n${item.link || ''}\n\nSaved with Velin`;
+    navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'));
+  };
+  openOverlay('overlay-share');
+}
+
+document.getElementById('btn-close-share').addEventListener('click', () => closeOverlay('overlay-share'));
+
+// ===================== ADD BUTTONS =====================
+document.getElementById('btn-add').addEventListener('click', () => openAddDrawer());
+document.getElementById('btn-add-vault').addEventListener('click', () => openAddDrawer());
+document.getElementById('btn-add-idea').addEventListener('click', () => openAddDrawer('idea'));
+
+// ===================== EXPORT / IMPORT =====================
+document.getElementById('btn-export-json').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, 'velin-export.json');
+  toast('Exported JSON');
+});
+
+document.getElementById('btn-export-csv').addEventListener('click', () => {
+  const headers = ['id','type','name','link','description','reason','notes','tags','source','status','priority','starred','createdAt'];
+  const rows = items.map(i => headers.map(h => `"${String(i[h]??'').replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), 'velin-export.csv');
+  toast('Exported CSV');
+});
+
+document.getElementById('btn-import').addEventListener('click', () => document.getElementById('import-file').click());
+
+document.getElementById('import-file').addEventListener('change', async function() {
+  const file = this.files[0]; if (!file) return;
+  try {
+    const text = await file.text();
+    const imported = JSON.parse(text);
+    if (!Array.isArray(imported)) throw new Error('Invalid format');
+    let count = 0;
+    for (const item of imported) {
+      if (!items.find(i => i.id === item.id)) {
+        items.push(item); await dbPut(item); count++;
+      }
+    }
+    renderAll(); toast(`Imported ${count} items`);
+  } catch(e) { toast('Import failed'); }
+  this.value = '';
+});
+
+document.getElementById('btn-clear-all').addEventListener('click', async () => {
+  if (!confirm('Delete ALL data? This cannot be undone.')) return;
+  for (const item of items) await dbDelete(item.id);
+  items = [];
+  renderAll(); toast('All data cleared');
+});
+
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+// ===================== OVERLAY UTILS =====================
+function openOverlay(id) {
+  document.getElementById(id).classList.add('open');
+  document.getElementById(id).style.display = 'flex';
+}
+
+function closeOverlay(id) {
+  const el = document.getElementById(id);
+  el.style.opacity = '0';
+  setTimeout(() => { el.style.display = 'none'; el.classList.remove('open'); el.style.opacity = ''; }, 200);
+}
+
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) closeOverlay(ov.id); });
+});
+
+// ===================== TOAST =====================
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ===================== UTILS =====================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+function esc(s) { return s ? String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : ''; }
+
+// ===================== SEED DATA =====================
+async function seedIfEmpty() {
+  // starts empty — ready to fill
+}
+
+// ===================== START =====================
+init().then(async () => { await seedIfEmpty(); renderAll(); });
+</script>
+</body>
+</html>
