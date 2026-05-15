@@ -19,10 +19,5 @@ A personal AI discovery and tracking app to save, test, and filter useful tools 
 
 ---
 
-## 🌐 Live App
-https://your-netlify-link.netlify.app
-
----
-
 ## 🧠 Why I built this
 Built to create a simple system for capturing and actually using useful things I discover daily.
